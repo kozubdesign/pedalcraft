@@ -16,7 +16,7 @@ def serve(route):
     if rel and f.is_file(): route.fulfill(body=f.read_bytes(),content_type=mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
     else: route.fulfill(body=tpl,content_type='text/html; charset=utf-8')
 with sync_playwright() as pw:
-    g=pw.chromium.launch().new_page(); g.route(site+'**',serve)
+    g=pw.chromium.launch().new_page(); g.route(site+'**',serve); g.on('console',lambda m:print('Браузер:',m.text)); g.on('pageerror',lambda e:print('Ошибка:',e))
     def render(path):
         g.goto(site+path); g.wait_for_function('window.ready',timeout=30000)
         return '<!DOCTYPE html>\n'+g.evaluate('document.documentElement.outerHTML')
