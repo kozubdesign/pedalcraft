@@ -9,6 +9,6 @@ window.pcStore=(()=>{
    const body=await r.text();let data;try{data=JSON.parse(body)}catch{data=body}
    if(!r.ok)throw Error(data?.msg||data?.message||data?.error_description||`Ошибка HTTP ${r.status}`);return data;
  };
- const load=async()=>{const data=configured?await request('/rest/v1/rpc/pc_public_catalog',{method:'POST',body:'{}'}):await seed();if(!data)throw Error('Каталог ещё не инициализирован.');return data;};
+  const load=async()=>{const data=configured?await request('/rest/v1/rpc/pc_public_catalog',{method:'POST',body:'{}'}):null;return data||seed();};
  return {configured,request,media,seed,load};
 })();
