@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python build.py https://user.github.io/repo/  ->  готовый сайт в dist/"""
-import sys,re,shutil,mimetypes,pathlib
+import sys,re,shutil,mimetypes,pathlib,blog
 from urllib.parse import urlsplit,unquote
 from playwright.sync_api import sync_playwright
 site=sys.argv[1].rstrip('/')+'/'; base=urlsplit(site).path
@@ -25,7 +25,8 @@ with sync_playwright() as pw:
     for p in paths: pages[p]=render(p)
 for p,html in pages.items():
     (out/p).mkdir(parents=True,exist_ok=True); (out/p/'index.html').write_text(html,'utf-8')
+posts=blog.build(src,out,site,base)
 (out/'404.html').write_text(tpl.replace('content="index,follow,max-image-preview:large"','content="noindex"'),'utf-8')
-(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{site}{p}</loc></url>' for p in pages)+'</urlset>','utf-8')
+(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{site}{p}</loc></url>' for p in [*pages,*posts])+'</urlset>','utf-8')
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {site}sitemap.xml\n','utf-8')
 print(len(pages),'страниц')
