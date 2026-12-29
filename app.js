@@ -149,7 +149,7 @@ box.hidden=!on;$('#grid').hidden=on;$('#catalog').hidden=!!p;for(const q of['#cn
 let ld=$('#ldb');if(ld)ld.remove();if(!on){box.innerHTML='';return}
 $('[data-i=h1]').textContent='Блог';
 const date=x=>new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),meta=x=>`<small>${date(x)} · ${x.min} мин чтения</small>`;
-const card=x=>`<article class="card bpost"><a href="blog/${x.slug}/"><img src="${esc(x.cover||'pcb.webp')}" alt="${esc(x.title)}" loading="lazy"></a><div class="b">${meta(x)}<h3><a href="blog/${x.slug}/">${esc(x.title)}</a></h3><p>${esc(x.ex)}</p><a class="btn cta" href="blog/${x.slug}/">Читать</a></div></article>`;
+const card=x=>`<article class="card bpost"><a href="blog/${x.slug}/"><img src="${esc(x.cover||'pcb.webp')}" alt="${esc(x.title)}" loading="lazy"></a><div class="b">${meta(x)}<h3><a href="blog/${x.slug}/">${esc(x.title)}</a></h3><a class="btn cta" href="blog/${x.slug}/">Читать</a></div></article>`;
 const more=BLOG.filter(x=>x!==p).slice(0,2);
 box.innerHTML=p?`<article class="post"><a class="back" href="blog/">← Все статьи</a><h1>${esc(p.title)}</h1>${meta(p)}${p.cover?`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}${p.html}</article>${more.length?`<h2>Другие статьи</h2><div class="bgrid">${more.map(card).join('')}</div>`:''}`:BLOG.length?`<div class="bgrid">${BLOG.map(card).join('')}</div>`:'<p>Статей пока нет.</p>';
 document.title=p?`${p.title} | PedalCraft`:'Блог о сборке гитарных педалей | PedalCraft';
