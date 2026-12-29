@@ -69,19 +69,19 @@ const kf=String(p.features||'').split('\n').filter(Boolean);
 const sim=P.filter(x=>x.c==p.c&&x.id!=p.id).sort((a,b)=>b.pop-a.pop).slice(0,4),wth=P.filter(x=>x.c!=p.c).sort((a,b)=>b.pop-a.pop).slice(0,3);
 const dc=(ic,tt,d,btn,fn)=>`<div class="dcr"><i>${ic}</i><div><b>${tt}</b><span>${d}</span></div><button class="btn o" onclick="${fn}">${btn}</button></div>`;
 const DI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>';
-const rv=p.reviews||[],has={prv:!!(p.reviews||[]).length},hv=!!videoEmbed(p.video);
+const rv=p.reviews||[],has={prv:!!(p.reviews||[]).length,docs:(p.docs||[]).some(d=>pcStore.media(d.path)),video:!!videoEmbed(p.video)},hv=!!videoEmbed(p.video);
 const navh=`<nav class="subnav" id="subnav">${[['desc','Описание'],['spec','Характеристики'],['docs','Документы'],['prv','Отзывы'],['video','Видео']].filter(x=>has[x[0]]!==false).map(x=>`<a href="#${x[0]}" data-t="${x[0]}" onclick="document.getElementById('${x[0]}').scrollIntoView({behavior:'smooth'});return false">${x[1]}</a>`).join('')}</nav>`;
 const left=`<div class="gal2"><div class="gth">${(p.photos||[]).map((g,i)=>`<button class="gt" onclick="gal(${i})" aria-label="Фото ${i+1}"><img loading="lazy" decoding="async" src="${esc(photo(p,i))}" alt=""></button>`).join('')}</div><div class="gm" id="gm" style="background-image:none"><img loading="lazy" decoding="async" src="${esc(photo(p))}" alt="${esc(nm(p))}"><div class="fls"><span class="sku">${esc(skuN(p))}</span>${badges(p)}</div></div></div>`+navh
 +sec('Описание',`<div style="white-space:pre-line">${esc(p.description)}</div>${kf.length?`<h3>Ключевые особенности</h3><ul>${kf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`)
 +sec('Характеристики',`<table class="spec">${sp.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`)
-+sec('Документы к плате',`<div class="dcs">${(p.docs||[]).filter(d=>pcStore.media(d.path)).map(d=>`<div class="dcr"><i>${DI}</i><div><b>${esc(d.title)}</b></div><a class="btn o" href="${esc(pcStore.media(d.path))}" target="_blank" rel="noopener">Открыть файл</a></div>`).join('')||'<p>Документы ещё не загружены.</p>'}</div>`)
-+sec('Видео',hv?videoEmbed(p.video):VPH,'video')
++(has.docs?sec('Документы к плате',`<div class="dcs">${(p.docs||[]).filter(d=>pcStore.media(d.path)).map(d=>`<div class="dcr"><i>${DI}</i><div><b>${esc(d.title)}</b></div><a class="btn o" href="${esc(pcStore.media(d.path))}" target="_blank" rel="noopener">Открыть файл</a></div>`).join('')||'<p>Документы ещё не загружены.</p>'}</div>`):'')
++(hv?sec('Видео',videoEmbed(p.video),'video'):'')
 +(rv.length?sec('Отзывы покупателей',rvBlock(p,rv),'prv'):'')
 
 const right=`<aside class="pcol"><small class="mu">${t('c')[p.c]}</small><h1 class="pn"><span class="bm">${esc(p.m)}</span> ${esc(rest)}</h1><p class="sd">${esc(p.summary)}</p>
 <div class="prow"><div class="pr" style="font-size:32px;margin:0">${p.price} ₽</div></div>
 <div class="row bb2"><a class="btn cta" href="${buy(p)}" target="_blank" rel="noopener">Купить</a><button class="btn bo ${inc?'in':''}" onclick="add(${p.id});this.classList.add('in');this.innerHTML=CART+'В корзине'">${CART}${inc?t('inc2'):t('add')}</button></div>
-<div class="dbx"><div class="dbh"><b>Документы к плате</b></div><a href="#docs" onclick="$('#docs').scrollIntoView({behavior:'smooth'});return false"><i>${DI}</i><span>Перейти к файлам</span></a></div></aside>`;
+${has.docs?`<div class="dbx"><div class="dbh"><b>Документы к плате</b></div><a href="#docs" onclick="$('#docs').scrollIntoView({behavior:'smooth'});return false"><i>${DI}</i><span>Перейти к файлам</span></a></div>`:''}</aside>`;
 $('#prod').innerHTML=`<div class="pgrid"><div class="lcol">${left}</div>${right}</div>`;gal(0);ldp(p);spy()}
 function route(){const old=new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p(\d+)$/)||[])[1];if(byId[old])history.replaceState({},'',BASE+slug(byId[old]));
 const path=location.pathname.slice(BASE.length),hs=location.hash,m=path.match(/^product\/(\d+)/),in_=!!(m&&byId[m[1]]),c=(path.match(/^catalog\/(\w+)/)||[])[1];
