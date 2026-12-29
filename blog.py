@@ -14,6 +14,7 @@ def inline(t):
     return re.sub(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',r'<a href="\2">\1</a>',E(t))
 def body(t):
     out=[]
+    t=re.sub(r'(!\[[^\]]*\]\(https://[^\s)]+\))',r'\n\n\1\n\n',t)
     for b in re.split(r'\n\s*\n',t.replace('\r','').strip()):
         m=re.fullmatch(r'!\[([^\]]*)\]\((https://[^\s)]+)\)',b.strip())
         if m: out.append(f'<img src="{E(m[2])}" alt="{E(m[1])}" loading="lazy">')
