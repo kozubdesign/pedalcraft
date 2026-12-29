@@ -20,13 +20,13 @@ with sync_playwright() as pw:
     def render(path):
         g.goto(site+path); g.wait_for_function('window.ready',timeout=30000)
         return '<!DOCTYPE html>\n'+g.evaluate('document.documentElement.outerHTML')
+    articles=blog.build(src,out)
     pages={'':render('')}
     paths=g.evaluate('[...P.map(slug),...new Set(P.map(p=>"catalog/"+p.c+"/"))]')
-    for p in paths: pages[p]=render(p)
+    for p in [*paths,*articles]: pages[p]=render(p)
 for p,html in pages.items():
     (out/p).mkdir(parents=True,exist_ok=True); (out/p/'index.html').write_text(html,'utf-8')
-posts=blog.build(src,out,site,base)
 (out/'404.html').write_text(tpl.replace('content="index,follow,max-image-preview:large"','content="noindex"'),'utf-8')
-(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{site}{p}</loc></url>' for p in [*pages,*posts])+'</urlset>','utf-8')
+(out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{site}{p}</loc></url>' for p in pages)+'</urlset>','utf-8')
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {site}sitemap.xml\n','utf-8')
 print(len(pages),'страниц')

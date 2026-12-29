@@ -1,4 +1,4 @@
-let TG='',PRICE=0;const CART='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h2.5l1.8 9h8.2l1.5-6.5H5.4"/><circle cx="8" cy="16" r="1.2"/><circle cx="14" cy="16" r="1.2"/></svg>';const T={ru:{}};
+let BLOG=[],TG='',PRICE=0;const CART='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h2.5l1.8 9h8.2l1.5-6.5H5.4"/><circle cx="8" cy="16" r="1.2"/><circle cx="14" cy="16" r="1.2"/></svg>';const T={ru:{}};
 const CL={od:'#F0481E',ds:'#d73a31',fz:'#8a4fc7',cp:'#2f7fc1',md:'#1f9e92',ot:'#7b837b'};
 // Единая цена всех плат
 let P=[], byId={}, catalogFAQ=[];
@@ -89,7 +89,7 @@ if(c){s.cats=new Set([c]);}else{if(prevCat)s.cats=new Set;}prevCat=c||'';$('[dat
 $('#cat').hidden=in_;$('#prod').hidden=!in_;$('#popular').hidden=!in_;document.querySelectorAll('.hm').forEach(e=>e.hidden=in_);
 if(!in_){s.cur=-1;ldp(null)}document.title=in_?nm(byId[+m[1]])+' — PedalCraft':BT0;
 if(in_)prod(+m[1]);else{go(0);const e=hs.length>1&&document.getElementById(hs.slice(1));if(e)e.scrollIntoView();else if(!hs)scrollTo(0,0)}
-if(in_){popular();scrollTo(0,0)}seo();ld()}
+if(in_){popular();scrollTo(0,0)}seo();ld();blogView()}
 
 function quiz(){const g=$('#qg').value,e=$('#qe').value;s.cats=new Set(g=='any'?[]:[g]);s.diff=new Set(e=='1'?[1,2]:[]);s.mk.clear();s.pr.clear();s.min='';s.flag='';s.q='';$('#q').value='';s.page=1;home();go();$('#catalog').scrollIntoView({behavior:'smooth'})}
 function spy(){const n=$('#subnav');if(!n)return;let a='';['desc','spec','docs','orig','prv','video'].forEach(k=>{const e=document.getElementById(k);if(e&&e.getBoundingClientRect().top<=170)a=k});n.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x.dataset.t==a))}
@@ -115,12 +115,12 @@ function ld(){let e=document.getElementById('ld');if(!e){e=document.createElemen
 const root=location.origin+BASE,p=byId[s.cur],g=[{'@context':'https://schema.org','@type':'Organization',name:'PedalCraft',url:root,logo:root+'logo.jpg'}];
 const crumb=(n,u,i)=>({'@type':'ListItem',position:i+1,name:n,item:root+u});
 if(p)g.push({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Главная',''],[t('c')[p.c],`catalog/${p.c}/`],[nm(p),slug(p)]].map(([n,u],i)=>crumb(n,u,i))});
-else if(!prevCat)g.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:catalogFAQ.map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))});
+else if(!prevCat&&!onBlog())g.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:catalogFAQ.map(x=>({'@type':'Question',name:x[0],acceptedAnswer:{'@type':'Answer',text:x[1]}}))});
 e.textContent=JSON.stringify(g)}
 let tm;function toast(x){const e=$('#toast');e.textContent=x;e.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('on'),1800)}
 addEventListener('hashchange',route);addEventListener('scroll',()=>{$('#up').classList.toggle('show',scrollY>700);spy()},{passive:true});addEventListener('click',e=>{if(!e.target.closest('.sortw'))$('#sm').classList.remove('open')});
 document.documentElement.dataset.theme='light';
-Promise.all([pcStore.load(),fetch('content.json',{cache:'no-cache'}).then(r=>r.json())]).then(([data,C])=>{init(C);
+Promise.all([pcStore.load(),fetch('content.json',{cache:'no-cache'}).then(r=>r.json()),fetch('blog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([data,C,posts])=>{BLOG=posts;init(C);
 P=data.products.filter(p=>p.active).map(p=>({...p,price:PRICE}));byId=Object.fromEntries(P.map(p=>[p.id,p]));M=[...new Set(P.map(p=>p.m))].sort();catalogFAQ=data.faq;
 P.forEach(p=>{p.rk=1+P.filter(x=>x.c===p.c&&x.pop>p.pop).length});
 try{const c=JSON.parse(localStorage.pcCart||'{}');Object.keys(c).forEach(k=>{if(String(+k)===k&&byId[+k]&&Number.isSafeInteger(c[k])&&c[k]>0)cart[k]=c[k]})}catch(e){}
@@ -136,8 +136,26 @@ meta('description',d,'name');meta('og:title',document.title);meta('og:descriptio
 addEventListener('popstate',route);
 addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;const h=a.getAttribute('href');if(a.target||a.hasAttribute('download'))return;
 if(h[0]==='#'&&h.length>1){e.preventDefault();const x=document.getElementById(h.slice(1));if(x&&x.offsetParent)x.scrollIntoView();else{history.pushState({},'',BASE+h);route()}return}
-const u=new URL(h==='#'?BASE:a.href,document.baseURI);if(u.origin===location.origin&&u.pathname.startsWith(BASE)&&/^($|product\/|catalog\/)/.test(u.pathname.slice(BASE.length))){e.preventDefault();history.pushState({},'',u.pathname);route();scrollTo(0,0)}});
+const u=new URL(h==='#'?BASE:a.href,document.baseURI);if(u.origin===location.origin&&u.pathname.startsWith(BASE)&&/^($|product\/|catalog\/|blog\/)/.test(u.pathname.slice(BASE.length))){e.preventDefault();history.pushState({},'',u.pathname);route();scrollTo(0,0)}});
 function init(C){TG=C.telegram;PRICE=C.price;Object.assign(T.ru,C.ui);GD.push(...C.guides);
 for(const e of document.querySelectorAll('*'))for(const[k,v]of Object.entries(e.dataset)){if(k==='t')e.textContent=C.texts[v];else if(k.startsWith('a'))e.setAttribute(k==='aAriaLabel'?'aria-label':k.slice(1).toLowerCase(),C.texts[v])}
 
 }
+
+// ---------- блог: занимает место товаров, меню слева остаётся ----------
+function onBlog(){return location.pathname.slice(BASE.length).startsWith('blog/')}
+function blogView(){const on=onBlog(),slug=location.pathname.slice(BASE.length).split('/')[1],p=on&&BLOG.find(x=>x.slug===slug),box=$('#blogbox');
+box.hidden=!on;$('#grid').hidden=on;$('#catalog').hidden=!!p;for(const q of['#cnt','.sortw'])$(q).hidden=on;
+let ld=$('#ldb');if(ld)ld.remove();if(!on){box.innerHTML='';return}
+$('[data-i=h1]').textContent='Блог';
+const date=x=>new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),meta=x=>`<small>${date(x)} · ${x.min} мин чтения</small>`;
+const card=x=>`<article class="card bpost"><a href="blog/${x.slug}/"><img src="${esc(x.cover||'pcb.webp')}" alt="${esc(x.title)}" loading="lazy"></a><div class="b">${meta(x)}<h3><a href="blog/${x.slug}/">${esc(x.title)}</a></h3><p>${esc(x.ex)}</p><a class="btn cta" href="blog/${x.slug}/">Читать</a></div></article>`;
+const more=BLOG.filter(x=>x!==p).slice(0,2);
+box.innerHTML=p?`<article class="post"><a class="back" href="blog/">← Все статьи</a><h1>${esc(p.title)}</h1>${meta(p)}${p.cover?`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}${p.html}</article>${more.length?`<h2>Другие статьи</h2><div class="bgrid">${more.map(card).join('')}</div>`:''}`:BLOG.length?`<div class="bgrid">${BLOG.map(card).join('')}</div>`:'<p>Статей пока нет.</p>';
+document.title=p?`${p.title} | PedalCraft`:'Блог о сборке гитарных педалей | PedalCraft';
+const d=p?p.ex.slice(0,160):'Статьи о сборке гитарных педалей, платах и пайке.',u=location.origin+BASE+(p?`blog/${p.slug}/`:'blog/');
+$('link[rel=canonical]').href=u;$('meta[name=description]').content=d;
+for(const[k,v]of[['title',document.title],['description',d],['url',u],['image',new URL(p&&p.cover||'pcb.webp',document.baseURI).href]])$(`meta[property="og:${k}"]`).content=v;
+if(p){ld=document.createElement('script');ld.type='application/ld+json';ld.id='ldb';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:p.title,datePublished:p.date,url:u,...(p.cover&&{image:p.cover})});document.head.append(ld)}}
+// выбор в левом меню возвращает к товарам
+for(const type of['click','change'])$('#side').addEventListener(type,e=>{if(onBlog()&&(type==='change'||e.target.closest('button,a'))){history.pushState({},'',BASE);route()}},true);

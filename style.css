@@ -381,3 +381,17 @@ nav.subnav{flex:none;flex-wrap:nowrap;gap:6px;margin-left:0;order:0}nav.subnav a
 .card .b>*{margin-top:0;margin-bottom:0}
 .card .b .row{margin-top:8px}
 .card .b h3{min-height:0;margin:0 0 2px}
+
+#grid[hidden],#catalog[hidden],#catalog [hidden]{display:none}
+.bgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;gap:24px}
+#blogbox .bpost{height:auto;min-height:min-content}
+#blogbox .bpost>a{display:block;flex:none}
+#blogbox .bpost img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}
+#blogbox .bpost .b{padding:16px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+#blogbox .bpost p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#blogbox .bpost .btn{margin-top:auto;align-self:flex-start;justify-content:center;min-width:140px;text-align:center}
+.post{max-width:760px;line-height:1.7;margin-bottom:40px;overflow-wrap:anywhere}
+.post img{max-width:100%;height:auto;border-radius:16px;display:block;margin:16px 0}
+.post h1{line-height:1.2;margin:12px 0 4px}
+@media(max-width:700px){.bgrid{grid-template-columns:1fr}}
+#blogbox .bpost h3{min-height:0;margin:0}

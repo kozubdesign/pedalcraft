@@ -21,26 +21,13 @@ def body(t):
         elif b.startswith('## '): out.append(f'<h2>{E(b[3:])}</h2>')
         else: out.append('<p>'+inline(b).replace('\n','<br>')+'</p>')
     return '\n'.join(out)
-CSS='.bw{max-width:760px;margin:0 auto;padding:24px 18px 64px;line-height:1.65}.bw img{max-width:100%;height:auto;border-radius:16px}.bw h1{line-height:1.2}.bw nav{display:flex;gap:20px;margin-bottom:32px}.bw article{margin-bottom:40px}'
-def page(base,url,title,desc,main,image='',extra=''):
-    return f'''<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><base href="{base}"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">{f'<meta property="og:image" content="{E(image)}">' if image else ''}
-<link rel="icon" href="favicon.png"><link rel="stylesheet" href="style.css"><style>{CSS}</style>{extra}</head>
-<body><div class="bw"><nav><a href="./"><b>PedalCraft</b></a><a href="./">Каталог</a><a href="blog/">Блог</a></nav>{main}</div></body></html>'''
-def build(src,out,site,base):
-    posts=fetch(src); urls=[]
-    def save(path,text):
-        (out/path).mkdir(parents=True,exist_ok=True); (out/path/'index.html').write_text(text,'utf-8')
-    items=''
-    for p in posts:
-        path=f"blog/{p['slug']}/"; date=p['created_at'][:10]; d='.'.join(date.split('-')[::-1])
-        cover=f'<img src="{E(p["cover"])}" alt="{E(p["title"])}">' if p['cover'] else ''
-        ld=json.dumps({'@context':'https://schema.org','@type':'BlogPosting','headline':p['title'],'datePublished':date,'url':site+path,**({'image':p['cover']} if p['cover'] else {})},ensure_ascii=False).replace('<','\\u003c')
-        save(path,page(base,site+path,p['title']+' | PedalCraft',p['summary'] or p['title'],f'<h1>{E(p["title"])}</h1><small>{d}</small>{cover}{body(p["body"])}',p['cover'],f'<script type="application/ld+json">{ld}</script>'))
-        items+=f'<article><a href="{path}">{cover}<h2>{E(p["title"])}</h2></a><p>{E(p["summary"])}</p><small>{d}</small></article>'
-        urls.append(path)
-    save('blog',page(base,site+'blog/','Блог о сборке гитарных педалей | PedalCraft','Статьи о сборке гитарных педалей, платах и пайке.','<h1>Блог</h1>'+(items or '<p>Статей пока нет.</p>'),extra='' if posts else '<meta name="robots" content="noindex">'))
+def build(src,out):
+    posts=[]
+    for p in fetch(src):
+        text=re.sub(r'!\[[^\]]*\]\([^)]*\)|^## ','',p['body'],flags=re.M)
+        text=re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',text)
+        posts.append({'slug':p['slug'],'title':p['title'],'cover':p['cover'],'date':p['created_at'][:10],
+            'ex':(p['summary'] or ' '.join(text.split()))[:200],'min':max(1,round(len(text.split())/180)),'html':body(p['body'])})
+    (out/'blog.json').write_text(json.dumps(posts,ensure_ascii=False),'utf-8')
     print('Статей в блоге:',len(posts))
-    return (['blog/'] if posts else [])+urls
+    return ['blog/']+[f"blog/{p['slug']}/" for p in posts]
