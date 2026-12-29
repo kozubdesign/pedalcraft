@@ -40,11 +40,11 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}tbody 
 button.busy::before{content:"";display:inline-block;width:.9em;height:.9em;margin-right:.5em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.1em;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){button.busy::before{animation-duration:2.4s}}
 main[inert]{cursor:progress}button.busy{opacity:.9}
-</style><script src="../config.js" defer></script><script src="../store.js" defer></script><script src="admin.js" defer></script></head><body><a href="blog.html" style="position:fixed;right:16px;bottom:16px;z-index:99;background:#14301f;color:#fff;padding:10px 18px;border-radius:99px">Блог →</a><header class="top"><div class="bar"><a class="brand" href="../"><img src="../logo.jpg" alt="">PedalCraft<small>админка</small></a><a class="back" href="../">Открыть витрину</a></div></header>
+</style><script src="../config.js" defer></script><script src="../store.js" defer></script><script src="admin.js" defer></script><script src="blog.js" defer></script></head><body><header class="top"><div class="bar"><a class="brand" href="../"><img src="../logo.jpg" alt="">PedalCraft<small>админка</small></a><a class="back" href="../">Открыть витрину</a></div></header>
 <main><p id="status" role="status" aria-live="polite"></p>
 <form id="login"><h2>Вход</h2><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" data-busy="Вход…">Войти</button></form>
 <div id="panel" hidden>
-<nav class="tabs"><button data-tab="products">Товары</button><button data-tab="stock">Показ на сайте</button><button data-tab="faq">FAQ</button><button id="logout" data-busy="Выход…">Выйти</button></nav>
+<nav class="tabs"><button data-tab="products">Товары</button><button data-tab="stock">Показ на сайте</button><button data-tab="faq">FAQ</button><button data-tab="blog">Блог</button><button id="logout" data-busy="Выход…">Выйти</button></nav>
 <section id="products" data-pane><div class="row"><button id="new">Новый товар</button><button id="copy">Копия</button><button id="del" class="danger" data-busy="Удаление…">Удалить</button></div>
 <label>Товар<select id="items"></select></label>
 <form id="product" hidden><div id="fields" class="grid"></div>
@@ -55,5 +55,14 @@ main[inert]{cursor:progress}button.busy{opacity:.9}
 <button class="primary">Сохранить товар</button></form></section>
 <section id="stock" data-pane hidden><h2>Показ на сайте</h2><small>Меняйте всё сразу и жмите одну кнопку.</small>
 <form id="stock-form"><table><thead><tr><th>Товар</th><th>На сайте</th></tr></thead><tbody id="rows"></tbody></table><p><button class="primary">Сохранить склад</button></p></form></section>
-<section id="faq" data-pane hidden><h2>FAQ витрины</h2><form id="faq-form"><div id="questions"></div><div class="row"><button type="button" id="new-question">Добавить вопрос</button><button class="primary">Сохранить FAQ</button></div></form></section>
+<section id="blog" data-pane hidden><h2>Блог</h2>
+<label>Статья<select id="b-list"></select></label>
+<label>Заголовок<input id="b-title"></label>
+<label>Адрес (латиницей, например kak-sobrat-fuzz)<input id="b-slug"></label>
+<label>Краткое описание<textarea id="b-summary" rows="2"></textarea></label>
+<label>Обложка<input id="b-cfile" type="file" accept="image/*"></label><input id="b-cover" placeholder="Ссылка на обложку">
+<label>Текст (абзацы разделяйте пустой строкой; «## » — подзаголовок; [слово](https://…) — ссылка)<textarea id="b-body" rows="18"></textarea></label>
+<label>Фото в текст<input id="b-bfile" type="file" accept="image/*"></label>
+<label><input id="b-published" type="checkbox" style="width:auto"> Опубликовать</label>
+<button id="b-save">Сохранить</button><button id="b-del">Удалить статью</button></section> <section id="faq" data-pane hidden><h2>FAQ витрины</h2><form id="faq-form"><div id="questions"></div><div class="row"><button type="button" id="new-question">Добавить вопрос</button><button class="primary">Сохранить FAQ</button></div></form></section>
 </div></main></body></html>
