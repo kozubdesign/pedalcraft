@@ -4,12 +4,12 @@ const CL={od:'#F0481E',ds:'#d73a31',fz:'#8a4fc7',cp:'#2f7fc1',md:'#1f9e92',ot:'#
 let P=[], byId={}, catalogFAQ=[];
 let M=[];
 
-const $=x=>document.querySelector(x),dr=$('#dr');let PS=12,prevCat='';
+const $=x=>document.querySelector(x),dr=$('#dr');let PS=999,prevCat='';
 const BASE=new URL(document.baseURI).pathname,slug=p=>`product/${p.id}-${nm(p).toLowerCase().replace(/[^a-z0-9а-я]+/g,'-').replace(/^-|-$/g,'')}/`;
 const GD=[],GI=[`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 16L2 6l5 4 3-6 3 6 5-4-1 10z"/></svg>`,`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 2l2.4 5 5.4.7-4 3.8 1 5.4L10 14.2 5.2 16.9l1-5.4-4-3.8 5.4-.7z"/></svg>`,`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 2l7 3.5v9L10 18l-7-3.5v-9z"/><path d="M3 5.5L10 9l7-3.5M10 9v9"/></svg>`];
 function gd(i){const f=GD[i][0],on=s.flag==f;s.cats=new Set;s.diff.clear();s.mk.clear();s.pr.clear();s.min=s.max='';s.q='';$('#q').value='';s.flag=on?'':f;s.sort=0;sortUI();home();go();scrollTo(0,0)}
 let L='ru',s={stock:0,cur:-1,bt:'',flag:'',cats:new Set,q:'',diff:new Set,mk:new Set,pr:new Set,min:'',max:'',sort:0,page:1,allmk:0},cart={};
-const t=k=>T[L][k],bn=p=>p.n.toLowerCase().startsWith(p.m.toLowerCase())?p.n:p.m+' '+p.n,nm=p=>bn(p),tgl=(x,k)=>x.has(k)?x.delete(k):x.add(k);
+const t=k=>T[L][k],bn=p=>p.n.toLowerCase().startsWith(p.m.toLowerCase())?p.n:p.m+' '+p.n,nm=p=>bn(p),model=p=>nm(p).slice(p.m.length).trim()||p.n,tgl=(x,k)=>x.has(k)?x.delete(k):x.add(k);
 const buy=p=>`${TG}?text=${encodeURIComponent('PedalCraft:\n'+nm(p)+' x1\nИтого: '+p.price+' ₽')}`;
 const dots=d=>`<span class="dts l${d}">${'●'.repeat(d)}<i>${'●'.repeat(3-d)}</i></span>`,fmt=n=>Math.round(n).toLocaleString('ru-RU'),pl=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m==1?a:c},skuN=p=>p.sku,pc=p=>p.price<=650?0:p.price<=750?1:2;
 
@@ -25,7 +25,7 @@ function texts(){document.documentElement.lang=L;
 document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
 document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=t(e.dataset.ph));
 $('#faqs').innerHTML=catalogFAQ.map(x=>acc(x[0],x[1])).join('');
-$('#tgc').href=TG;$('#tgq').href=TG;$('#tgfab').href=TG;sortUI();popular();stats();cmpUI();ld();renderCart()}
+$('#tgc').href=TG;$('#tgq').href=TG;$('#tgfab').href=TG;sortUI();popular();stats();ld();renderCart()}
 const flt=(p,sk)=>(sk=='c'||(s.cats.size?s.cats.has(p.c):(true)))&&(!s.q||nm(p).toLowerCase().includes(s.q))&&(sk=='d'||!s.diff.size||s.diff.has(p.d))&&(!s.flag||p[s.flag]);
 function list(){return P.filter(p=>flt(p)).sort([(a,b)=>b.pop-a.pop,(a,b)=>nm(a).localeCompare(nm(b))][s.sort])}
 const ck=(on,fn,lb,n)=>`<label class="ck"><input type="checkbox" ${on?'checked':''} onchange="${fn};go()"><span>${lb}</span><em>${n}</em></label>`;
@@ -35,11 +35,11 @@ $('#side').innerHTML=`<div class="sc"><h4>${t('guides')}</h4>${GD.map((g,i)=>`<b
 <div class="sc"><h4>${t('diff')}</h4>${[1,2,3].map(d=>ck(s.diff.has(d),`tgl(s.diff,${d})`,dots(d)+' '+t('lv')[d-1],P.filter(p=>p.d==d&&flt(p,'d')).length)).join('')}</div>
 <div class="ap"><button class="blk" onclick="resetF()">${t('reset')}</button></div>`}
 function resetF(){s.stock=0;s.cats.clear();s.diff.clear();s.mk.clear();s.pr.clear();s.min=s.max=s.q='';s.flag='';$('#q').value='';go()}
-const card=p=>{const inc=cart[p.id];return `<article class="card"><div class="cact"><button class="cmpb ${cmp.has(p.id)?'on':''}" data-cmp="${p.id}" onclick="cmpT(${p.id})" aria-label="Сравнить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></button></div><a class="im" href="${slug(p)}">${badges(p)?`<span class="fls">${badges(p)}</span>`:''}<img loading="lazy" decoding="async" src="${esc(photo(p))}" alt="Печатная плата" loading="lazy"></a><div class="b"><h3><a href="${slug(p)}">${esc(nm(p))}</a></h3><small>${t('c')[p.c]}</small><div class="pr">${p.price} ₽</div><div class="r2 meta2"><span>${dots(p.d)} ${t('lv')[p.d-1]}</span></div><div class="row"><button class="btn cta ${inc?'in':''}" onclick="add(${p.id})">${CART}${inc?t('inc2'):t('add')}</button></div></div></article>`};
+const card=p=>{const inc=cart[p.id];return `<article class="card"><a class="im" href="${slug(p)}">${badges(p)?`<span class="fls">${badges(p)}</span>`:''}<img loading="lazy" decoding="async" src="${esc(photo(p))}" alt="Печатная плата" loading="lazy"></a><div class="b"><h3><a href="${slug(p)}"><span class="mk">${esc(p.m)}</span> <span class="md">${esc(model(p))}</span></a></h3><small>${t('c')[p.c]}</small><div class="pr">${p.price} ₽</div><div class="r2 meta2"><span>${dots(p.d)} ${t('lv')[p.d-1]}</span></div><div class="row"><button class="btn cta ${inc?'in':''}" onclick="add(${p.id})">${CART}${inc?t('inc2'):t('add')}</button></div></div></article>`};
 function go(reset=1,ns=0){if(reset)s.page=1;const l=list(),pg=Math.ceil(l.length/PS)||1;if(s.page>pg)s.page=pg;if(!ns)side();
 $('#cnt').textContent=l.length+' '+pl(l.length,'товар','товара','товаров');
 $('#grid').innerHTML=l.slice((s.page-1)*PS,s.page*PS).map(card).join('')||`<div class="emp"><p>${t('empty')}</p><button class="blk" onclick="resetF()">${t('reset')}</button></div>`;
-$('#pg').innerHTML=pg>1?Array.from({length:pg},(_,i)=>`<button class="pgb ${i+1==s.page?'on':''}" onclick="s.page=${i+1};go(0,1);scrollTo(0,0)">${i+1}</button>`).join(''):'';crumbs()}
+crumbs()}
 function crumbs(a){$('#crumbs').innerHTML=a?a.join('<i>/</i>'):'';$('#crumbs').hidden=!a}
 function gal(i){const p=byId[s.cur],m=$('#gm img');if(m&&p)m.src=photo(p,i);document.querySelectorAll('.gt').forEach((e,k)=>e.classList.toggle('on',k===i))}
 function ldp(p){let e=document.getElementById('ldp');if(!e){e=document.createElement('script');e.type='application/ld+json';e.id='ldp';document.head.appendChild(e)}e.textContent=p?JSON.stringify({'@context':'https://schema.org','@type':'Product',name:nm(p),description:p.description,image:new URL(photo(p),document.baseURI).href,url:location.origin+BASE+slug(p),sku:skuN(p),brand:{'@type':'Brand',name:p.m},offers:{'@type':'Offer',price:p.price,priceCurrency:'RUB',availability:'https://schema.org/InStock'}}):'[]'}
@@ -69,40 +69,29 @@ const kf=String(p.features||'').split('\n').filter(Boolean);
 const sim=P.filter(x=>x.c==p.c&&x.id!=p.id).sort((a,b)=>b.pop-a.pop).slice(0,4),wth=P.filter(x=>x.c!=p.c).sort((a,b)=>b.pop-a.pop).slice(0,3);
 const dc=(ic,tt,d,btn,fn)=>`<div class="dcr"><i>${ic}</i><div><b>${tt}</b><span>${d}</span></div><button class="btn o" onclick="${fn}">${btn}</button></div>`;
 const DI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>';
-const rv=p.reviews||[],has={orig:!!p.originalPrice},hv=!!videoEmbed(p.video);
-const navh=`<nav class="subnav" id="subnav">${[['desc','Описание'],['spec','Характеристики'],['docs','Документы'],['orig','Цена оригинала'],['prv','Отзывы'],['video','Видео']].filter(x=>has[x[0]]!==false).map(x=>`<a href="#${x[0]}" data-t="${x[0]}" onclick="document.getElementById('${x[0]}').scrollIntoView({behavior:'smooth'});return false">${x[1]}</a>`).join('')}</nav>`;
+const rv=p.reviews||[],has={prv:!!(p.reviews||[]).length},hv=!!videoEmbed(p.video);
+const navh=`<nav class="subnav" id="subnav">${[['desc','Описание'],['spec','Характеристики'],['docs','Документы'],['prv','Отзывы'],['video','Видео']].filter(x=>has[x[0]]!==false).map(x=>`<a href="#${x[0]}" data-t="${x[0]}" onclick="document.getElementById('${x[0]}').scrollIntoView({behavior:'smooth'});return false">${x[1]}</a>`).join('')}</nav>`;
 const left=`<div class="gal2"><div class="gth">${(p.photos||[]).map((g,i)=>`<button class="gt" onclick="gal(${i})" aria-label="Фото ${i+1}"><img loading="lazy" decoding="async" src="${esc(photo(p,i))}" alt=""></button>`).join('')}</div><div class="gm" id="gm" style="background-image:none"><img loading="lazy" decoding="async" src="${esc(photo(p))}" alt="${esc(nm(p))}"><div class="fls"><span class="sku">${esc(skuN(p))}</span>${badges(p)}</div></div></div>`+navh
 +sec('Описание',`<div style="white-space:pre-line">${esc(p.description)}</div>${kf.length?`<h3>Ключевые особенности</h3><ul>${kf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`)
 +sec('Характеристики',`<table class="spec">${sp.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table>`)
 +sec('Документы к плате',`<div class="dcs">${(p.docs||[]).filter(d=>pcStore.media(d.path)).map(d=>`<div class="dcr"><i>${DI}</i><div><b>${esc(d.title)}</b></div><a class="btn o" href="${esc(pcStore.media(d.path))}" target="_blank" rel="noopener">Открыть файл</a></div>`).join('')||'<p>Документы ещё не загружены.</p>'}</div>`)
-+(p.originalPrice?sec('Стоимость оригинальной педали',`<div class="cmp cmp2"><div><small>Оригинал стоит от</small><b>${fmt(p.originalPrice)} ₽</b></div><div class="g"><small>Плата PedalCraft</small><b>${fmt(p.price)} ₽</b><em>${Math.max(1,Math.round(p.price/p.originalPrice*100))}% от цены оригинала</em></div></div><p class="mu note">Детали и корпус покупаются отдельно. Цена оригинала примерная, указана для сравнения.</p>`):'')
 +sec('Видео',hv?videoEmbed(p.video):VPH,'video')
-+sec('Отзывы покупателей',rv.length?rvBlock(p,rv):'<p class="mu">Отзывов об этой плате пока нет.</p>','prv')
++(rv.length?sec('Отзывы покупателей',rvBlock(p,rv),'prv'):'')
 
 const right=`<aside class="pcol"><small class="mu">${t('c')[p.c]}</small><h1 class="pn"><span class="bm">${esc(p.m)}</span> ${esc(rest)}</h1><p class="sd">${esc(p.summary)}</p>
 <div class="prow"><div class="pr" style="font-size:32px;margin:0">${p.price} ₽</div></div>
 <div class="row bb2"><a class="btn cta" href="${buy(p)}" target="_blank" rel="noopener">Купить</a><button class="btn bo ${inc?'in':''}" onclick="add(${p.id});this.classList.add('in');this.innerHTML=CART+'В корзине'">${CART}${inc?t('inc2'):t('add')}</button></div>
-<div class="pact"><button class="lk2 ${cmp.has(p.id)?'on':''}" data-cmp="${p.id}" onclick="cmpT(${p.id})">⇄ Сравнить</button></div>
 <div class="dbx"><div class="dbh"><b>Документы к плате</b></div><a href="#docs" onclick="$('#docs').scrollIntoView({behavior:'smooth'});return false"><i>${DI}</i><span>Перейти к файлам</span></a></div></aside>`;
-$('#prod').innerHTML=`<div class="pgrid"><div class="lcol">${left}</div>${right}</div>`;gal(0);ldp(p);seenAdd(id);spy()}
+$('#prod').innerHTML=`<div class="pgrid"><div class="lcol">${left}</div>${right}</div>`;gal(0);ldp(p);spy()}
 function route(){const old=new URLSearchParams(location.search).get('p')||(location.hash.match(/^#p(\d+)$/)||[])[1];if(byId[old])history.replaceState({},'',BASE+slug(byId[old]));
 const path=location.pathname.slice(BASE.length),hs=location.hash,m=path.match(/^product\/(\d+)/),in_=!!(m&&byId[m[1]]),c=(path.match(/^catalog\/(\w+)/)||[])[1];
-if(c){s.cats=new Set([c]);PS=999}else{if(prevCat)s.cats=new Set;PS=12}prevCat=c||'';$('[data-i=h1]').textContent=c?t('c')[c]:t('h1');
+if(c){s.cats=new Set([c]);}else{if(prevCat)s.cats=new Set;}prevCat=c||'';$('[data-i=h1]').textContent=c?t('c')[c]:t('h1');
 $('#cat').hidden=in_;$('#prod').hidden=!in_;$('#popular').hidden=!in_;document.querySelectorAll('.hm').forEach(e=>e.hidden=in_);
 if(!in_){s.cur=-1;ldp(null)}document.title=in_?nm(byId[+m[1]])+' — PedalCraft':BT0;
 if(in_)prod(+m[1]);else{go(0);const e=hs.length>1&&document.getElementById(hs.slice(1));if(e)e.scrollIntoView();else if(!hs)scrollTo(0,0)}
-if(in_){popular();scrollTo(0,0)}seenUI();seo();ld()}
+if(in_){popular();scrollTo(0,0)}seo();ld()}
 
 function quiz(){const g=$('#qg').value,e=$('#qe').value;s.cats=new Set(g=='any'?[]:[g]);s.diff=new Set(e=='1'?[1,2]:[]);s.mk.clear();s.pr.clear();s.min='';s.flag='';s.q='';$('#q').value='';s.page=1;home();go();$('#catalog').scrollIntoView({behavior:'smooth'})}
-const cmp=new Set();
-function cmpT(id){if(cmp.has(id))cmp.delete(id);else if(cmp.size<3)cmp.add(id);else{toast('Можно сравнить до трёх плат');return}document.querySelectorAll('[data-cmp="'+id+'"]').forEach(e=>e.classList.toggle('on',cmp.has(id)));cmpUI()}
-function cmpClear(){cmp.clear();document.querySelectorAll('[data-cmp]').forEach(e=>e.classList.remove('on'));cmpUI()}
-function cmpUI(){const b=$('#cmpbar');b.classList.toggle('on',cmp.size>0);b.innerHTML=`<span>Сравнение: ${cmp.size} из 3</span>${cmp.size>1?'<button class="btn" onclick="cmpOpen()">Сравнить</button>':'<span class="mu2">добавьте ещё</span>'}<button class="cx" onclick="cmpClear()" aria-label="Очистить">✕</button>`}
-function cmpClose(){$('#cmpm').classList.remove('on')}
-function cmpOpen(){const l=[...cmp].map(i=>byId[i]),R=[['',p=>`<img loading="lazy" decoding="async" src="${esc(photo(p))}" alt="">`],['Плата',p=>`<a href="${slug(p)}" onclick="cmpClose()"><b>${esc(nm(p))}</b></a>`],['Тип',p=>t('c')[p.c]],['Сложность',p=>dots(p.d)+' '+t('lv')[p.d-1]],['Цена',p=>`<b>${p.price} ₽</b>`],['Размеры',p=>esc(String(p.specs||'').split('\n').find(x=>x.startsWith('Размеры платы:'))?.slice(13).trim()||'—')]];
-$('#cmpm').innerHTML=`<div class="cmpd"><button class="x" onclick="cmpClose()" aria-label="Закрыть">✕</button><h2>Сравнение плат</h2><div class="cmpt" style="grid-template-columns:130px repeat(${l.length},1fr)">${R.map(r=>`<span class="cl0">${r[0]}</span>`+l.map(p=>`<span>${r[1](p)}</span>`).join('')).join('')}</div></div>`;$('#cmpm').classList.add('on')}
-function seenAdd(id){let l=[];try{l=JSON.parse(localStorage.pcSeen||'[]')}catch(e){}l=[id,...l.filter(x=>x!==id)].slice(0,12);try{localStorage.pcSeen=JSON.stringify(l)}catch(e){}}
-function seenUI(){let l=[];try{l=JSON.parse(localStorage.pcSeen||'[]')}catch(e){}l=l.filter(x=>x!==s.cur&&byId[x]).slice(0,4);$('#sn').innerHTML=l.map(i=>card(byId[i])).join('');$('#seen').hidden=!l.length||s.cur<0}
 function spy(){const n=$('#subnav');if(!n)return;let a='';['desc','spec','docs','orig','prv','video'].forEach(k=>{const e=document.getElementById(k);if(e&&e.getBoundingClientRect().top<=170)a=k});n.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x.dataset.t==a))}
 function catGo(c){s.flag='';s.q='';$('#q').value='';history.pushState({},'',BASE+'catalog/'+c+'/');route();scrollTo(0,0)}
 function byMaker(m){s.mk=new Set([m]);home();go();scrollTo(0,0)}
