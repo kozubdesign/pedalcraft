@@ -30,9 +30,15 @@ def body(t):
             rows=[[inline(c.strip()) for c in x.strip('|').split('|')] for x in buf if not re.fullmatch(r'[|\s:-]+',x)]
             out.append('<div class="tw"><table>'+''.join('<tr>'+''.join(f'<{"th" if n==0 else "td"}>{c}</{"th" if n==0 else "td"}>' for c in r)+'</tr>' for n,r in enumerate(rows))+'</table></div>')
         buf.clear(); kind=None
-    t=re.sub(r'(!\[[^\]]*\]\(https://[^\s)]+\))',r'\n\1\n',t.replace('\r',''))
+    t=t.replace('\r','').strip()
+    t=re.sub(r'(?<=[^\n])(?=!\[[^\]]*\]\(https://)|(!\[[^\]]*\]\(https://[^\s)]+\))(?=[^\n])',lambda m:(m[1] or '')+'\n',t)
+    blank=0
     for line in t.split('\n'):
         s=line.strip()
+        if not s: blank+=1
+        else:
+            if blank>1: flush(); out.extend(['<div class="gap"></div>']*(blank-1))
+            blank=0
         img=re.fullmatch(r'!\[([^\]]*)\]\((https://[^\s)]+)\)',s)
         head=re.match(r'(#{2,3}) (.+)',s)
         yt=re.fullmatch(r'https://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{11})\S*',s)

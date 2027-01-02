@@ -406,3 +406,6 @@ nav.subnav{flex:none;flex-wrap:nowrap;gap:6px;margin-left:0;order:0}nav.subnav a
 .post .tw{overflow-x:auto;margin:16px 0}
 .post table{border-collapse:collapse;width:100%}
 .post th,.post td{border:1px solid var(--bd);padding:8px 12px;text-align:left}
+.post p{margin:14px 0}
+.post img{margin:32px auto}
+.post .gap{height:28px}
