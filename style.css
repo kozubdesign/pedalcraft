@@ -409,3 +409,4 @@ nav.subnav{flex:none;flex-wrap:nowrap;gap:6px;margin-left:0;order:0}nav.subnav a
 .post p{margin:14px 0}
 .post img{margin:32px auto}
 .post .gap{height:28px}
+.post a:not(.back){color:#0066cc;text-decoration:underline}.post a:not(.back):visited{color:#551a8b}
