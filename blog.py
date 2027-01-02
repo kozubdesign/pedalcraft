@@ -65,7 +65,7 @@ def build(src,out):
         text=re.sub(r'!\[[^\]]*\]\([^)]*\)|^(#{2,3}|>|-|\d+\.) |\*\*|~~|\||^---$|^https://\S+$','',p['body'],flags=re.M)
         text=re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',text)
         posts.append({'slug':p['slug'],'title':p['title'],'cover':p['cover'],'date':p['created_at'][:10],
-            'ex':(p['summary'] or ' '.join(text.split()))[:200],'min':max(1,round(len(text.split())/180)),'html':body(p['body'])})
+            'ex':(p['summary'] or ' '.join(text.split()))[:200],'min':max(1,round(len(text.split())/180)),'html':body(p['body']),'upd':(p.get('updated_at') or '')[:10],**{k:p.get(k) or '' for k in ('seo_title','seo_desc','cover_alt','author','author_about')}})
     (out/'blog.json').write_text(json.dumps(posts,ensure_ascii=False),'utf-8')
     print('Статей в блоге:',len(posts))
     return ['blog/']+[f"blog/{p['slug']}/" for p in posts]

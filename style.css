@@ -410,3 +410,4 @@ nav.subnav{flex:none;flex-wrap:nowrap;gap:6px;margin-left:0;order:0}nav.subnav a
 .post img{margin:32px auto}
 .post .gap{height:28px}
 .post a:not(.back){color:#0066cc;text-decoration:underline}.post a:not(.back):visited{color:#551a8b}
+.post .author{margin:32px 0 0;padding:16px 20px;border:1px solid var(--bd);border-radius:16px}
