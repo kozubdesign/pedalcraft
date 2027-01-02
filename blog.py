@@ -10,21 +10,53 @@ def fetch(src):
     except urllib.error.HTTPError as e:
         if e.code==404: print('Блог: таблица не создана, выполните setup-blog.sql'); return []
         raise
+def style(t):
+    t=re.sub(r'\*\*(.+?)\*\*',r'<b>\1</b>',t)
+    t=re.sub(r'(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])',r'<i>\1</i>',t)
+    return re.sub(r'~~(.+?)~~',r'<s>\1</s>',t)
 def inline(t):
-    return re.sub(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',r'<a href="\2">\1</a>',E(t))
+    p=re.split(r'\[([^\]]+)\]\((https?://[^\s)]+)\)',E(t))
+    out=style(p[0])
+    for k in range(1,len(p),3): out+=f'<a href="{p[k+1]}">{style(p[k])}</a>'+style(p[k+2])
+    return out
 def body(t):
-    out=[]
-    t=re.sub(r'(!\[[^\]]*\]\(https://[^\s)]+\))',r'\n\n\1\n\n',t)
-    for b in re.split(r'\n\s*\n',t.replace('\r','').strip()):
-        m=re.fullmatch(r'!\[([^\]]*)\]\((https://[^\s)]+)\)',b.strip())
-        if m: out.append(f'<img src="{E(m[2])}" alt="{E(m[1])}" loading="lazy">')
-        elif b.startswith('## '): out.append(f'<h2>{E(b[3:])}</h2>')
-        else: out.append('<p>'+inline(b).replace('\n','<br>')+'</p>')
+    out=[]; buf=[]; kind=None
+    def flush():
+        nonlocal kind
+        if kind=='p': out.append('<p>'+'<br>'.join(map(inline,buf))+'</p>')
+        elif kind in ('ul','ol'): out.append(f'<{kind}>'+''.join(f'<li>{inline(x)}</li>' for x in buf)+f'</{kind}>')
+        elif kind=='q': out.append('<blockquote>'+'<br>'.join(map(inline,buf))+'</blockquote>')
+        elif kind=='t':
+            rows=[[inline(c.strip()) for c in x.strip('|').split('|')] for x in buf if not re.fullmatch(r'[|\s:-]+',x)]
+            out.append('<div class="tw"><table>'+''.join('<tr>'+''.join(f'<{"th" if n==0 else "td"}>{c}</{"th" if n==0 else "td"}>' for c in r)+'</tr>' for n,r in enumerate(rows))+'</table></div>')
+        buf.clear(); kind=None
+    t=re.sub(r'(!\[[^\]]*\]\(https://[^\s)]+\))',r'\n\1\n',t.replace('\r',''))
+    for line in t.split('\n'):
+        s=line.strip()
+        img=re.fullmatch(r'!\[([^\]]*)\]\((https://[^\s)]+)\)',s)
+        head=re.match(r'(#{2,3}) (.+)',s)
+        yt=re.fullmatch(r'https://(?:www\.)?(?:youtube\.com/watch\?v=|youtu\.be/)([\w-]{11})\S*',s)
+        rt=re.fullmatch(r'https://rutube\.ru/video/(\w+)\S*',s)
+        if not s or img or head or yt or rt or s=='---':
+            flush()
+            if img: out.append(f'<img src="{E(img[2])}" alt="{E(img[1])}" loading="lazy">')
+            elif head: n=len(head[1]); out.append(f'<h{n}>{inline(head[2])}</h{n}>')
+            elif yt or rt:
+                u=f'https://www.youtube-nocookie.com/embed/{yt[1]}' if yt else f'https://rutube.ru/play/embed/{rt[1]}'
+                out.append(f'<iframe src="{u}" title="Видео" loading="lazy" allowfullscreen></iframe>')
+            elif s=='---': out.append('<hr>')
+            continue
+        for k,rx in (('ul',r'[-•] (.*)'),('ol',r'\d+[.)] (.*)'),('q',r'> ?(.*)'),('t',r'(\|.*\|)'),('p',r'(.*)')):
+            m=re.fullmatch(rx,s)
+            if m: break
+        if k!=kind: flush(); kind=k
+        buf.append(m[1])
+    flush()
     return '\n'.join(out)
 def build(src,out):
     posts=[]
     for p in fetch(src):
-        text=re.sub(r'!\[[^\]]*\]\([^)]*\)|^## ','',p['body'],flags=re.M)
+        text=re.sub(r'!\[[^\]]*\]\([^)]*\)|^(#{2,3}|>|-|\d+\.) |\*\*|~~|\||^---$|^https://\S+$','',p['body'],flags=re.M)
         text=re.sub(r'\[([^\]]+)\]\([^)]*\)',r'\1',text)
         posts.append({'slug':p['slug'],'title':p['title'],'cover':p['cover'],'date':p['created_at'][:10],
             'ex':(p['summary'] or ' '.join(text.split()))[:200],'min':max(1,round(len(text.split())/180)),'html':body(p['body'])})
