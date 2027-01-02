@@ -148,10 +148,11 @@ function blogView(){const on=onBlog(),slug=location.pathname.slice(BASE.length).
 box.hidden=!on;$('#grid').hidden=on;$('#catalog').hidden=!!p;for(const q of['#cnt','.sortw'])$(q).hidden=on;
 let ld=$('#ldb');if(ld)ld.remove();if(!on){box.innerHTML='';return}
 $('[data-i=h1]').textContent='Блог';
-const date=x=>new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),meta=x=>`<small>${date(x)} · ${x.min} мин чтения</small>`;
+const date=x=>new Date(x.date).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),meta=x=>`<small>${date(x)} · ${x.min} мин чтения${x===p?'<span id="views"></span>':''}</small>`;
 const card=x=>`<article class="card bpost"><a href="blog/${x.slug}/"><img src="${esc(x.cover||'pcb.webp')}" alt="${esc(x.title)}" loading="lazy"></a><div class="b">${meta(x)}<h3><a href="blog/${x.slug}/">${esc(x.title)}</a></h3><a class="btn cta" href="blog/${x.slug}/">Читать</a></div></article>`;
 const more=BLOG.filter(x=>x!==p).slice(0,2);
 box.innerHTML=p?`<article class="post"><a class="back" href="blog/">← Все статьи</a><h1>${esc(p.title)}</h1>${meta(p)}${p.cover?`<img src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}${p.html}</article>${more.length?`<h2>Другие статьи</h2><div class="bgrid">${more.map(card).join('')}</div>`:''}`:BLOG.length?`<div class="bgrid">${BLOG.map(card).join('')}</div>`:'<p>Статей пока нет.</p>';
+countViews(p&&p.slug);
 document.title=p?`${p.title} | PedalCraft`:'Блог о сборке гитарных педалей | PedalCraft';
 const d=p?p.ex.slice(0,160):'Статьи о сборке гитарных педалей, платах и пайке.',u=location.origin+BASE+(p?`blog/${p.slug}/`:'blog/');
 $('link[rel=canonical]').href=u;$('meta[name=description]').content=d;
@@ -159,3 +160,15 @@ for(const[k,v]of[['title',document.title],['description',d],['url',u],['image',n
 if(p){ld=document.createElement('script');ld.type='application/ld+json';ld.id='ldb';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:p.title,datePublished:p.date,url:u,...(p.cover&&{image:p.cover})});document.head.append(ld)}}
 // выбор в левом меню возвращает к товарам
 for(const type of['click','change'])$('#side').addEventListener(type,e=>{if(onBlog()&&(type==='change'||e.target.closest('button,a'))){history.pushState({},'',BASE);route()}},true);
+
+// прочтения: +1 после 20 секунд на видимой странице, не чаще раза в день из браузера; на сайте видны от 10
+let viewSlug='',viewTimer=0,viewCount=0;
+function paintViews(){const e=$('#views');if(e)e.textContent=viewCount>=10?` · прочтений: ${viewCount}`:''}
+function countViews(slug){if(!pcStore.configured||navigator.webdriver)return;
+if(slug===viewSlug)return paintViews();
+clearInterval(viewTimer);viewSlug=slug||'';viewCount=0;if(!slug)return;
+const ask=async hit=>{const n=await pcStore.request('/rest/v1/rpc/pc_view',{method:'POST',body:JSON.stringify({p_slug:slug,p_hit:hit})});if(slug===viewSlug){viewCount=Number(n);paintViews()}};
+ask(false).catch(console.warn);
+const key='pcv:'+slug,today=new Date().toDateString();let sec=0;
+try{if(localStorage.getItem(key)===today)return}catch{}
+viewTimer=setInterval(()=>{if(document.hidden||++sec<20)return;clearInterval(viewTimer);ask(true).then(()=>{try{localStorage.setItem(key,today)}catch{}}).catch(console.warn)},1000)}

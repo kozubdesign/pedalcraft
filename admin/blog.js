@@ -5,7 +5,8 @@ const $=id=>document.getElementById('b-'+id);let posts=[],cur=null,sure=false,lo
 const F=['title','slug','summary','cover','body'];
 const run=f=>async e=>{try{await f(e)}catch(err){say('Ошибка: '+err.message,true)}};
 function show(p){cur=p;sure=false;$('del').textContent='Удалить статью';F.forEach(k=>$(k).value=p?p[k]:'');$('published').checked=!!p?.published;grow()}
-async function load(id){posts=await api('/rest/v1/pc_posts?select=*&order=created_at.desc');$('list').replaceChildren(new Option('+ Новая статья',''),...posts.map(p=>new Option((p.published?'':'[черновик] ')+p.title,p.id)));$('list').value=id||'';show(posts.find(p=>p.id==id))}
+async function load(id){posts=await api('/rest/v1/pc_posts?select=*&order=created_at.desc');let views={};try{for(const v of await api('/rest/v1/pc_post_views?select=*'))views[v.slug]=v.views}catch{say('Счётчик не включён: выполните setup-views.sql',true)}
+$('list').replaceChildren(new Option('+ Новая статья',''),...posts.map(p=>new Option((p.published?'':'[черновик] ')+p.title+` — прочтений: ${views[p.slug]||0}`,p.id)));$('list').value=id||'';show(posts.find(p=>p.id==id))}
 document.querySelector('[data-tab="blog"]').addEventListener('click',run(async()=>{if(!loaded){await load();loaded=true}}));
 $('list').onchange=()=>show(posts.find(p=>p.id==$('list').value));
 async function upload(file){say('Загрузка фото…');const img=await createImageBitmap(file),k=Math.min(1,1400/img.width),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
